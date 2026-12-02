@@ -20,6 +20,8 @@ export interface FileAdditionState {
   clearFailures: () => void;
 }
 
+// Lives on BoardSession rather than inside the Files view so native menu
+// actions can finish after the view unmounts.
 export function createFileAdditionStore(boardStore: StoreApi<BoardState>) {
   return create<FileAdditionState>((set, get) => ({
     additions: new Map(),

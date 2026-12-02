@@ -13,18 +13,16 @@ what actually happened rather than describing the change as complete.
 
 - Run package scripts through `vp run`; do not invoke them via `npm` or `pnpm`
   directly, and do not call the tools they wrap (`vitest`, `oxlint`) yourself.
-- `vp run check` checks formatting, lints with type information, and
-  type-checks; a lint warning fails it as an error does. Generated YAML vendor
-  files are excluded from formatting and linting. `vp run build` also
-  type-checks `src/`, `vite.config.ts`, and the tooling and skill scripts
+- `vp run check` checks formatting/types, lints with type information; a lint
+  warning fails it. Generated YAML vendor files are excluded. `vp run build`
+  also type-checks `src/`, `vite.config.ts`, and the tooling and skill scripts
   (`tsc -b`) and builds.
 - When `src-tauri/**` change, run `vp run fmt:rust`, `vp run lint:rust` and
   `vp run test:rust`, then `vp run desktop`. `vp run fmt` does not format Rust,
   and only `vp run desktop` builds the app with the real frontend.
-- When a change affects Facet's externally observable behavior, board file
-  format, Markdown card handling, path or link semantics, or concurrent-edit
-  behavior, review `.agents/skills/manage-facet-board/` for consistency and
-  update it when the documented behavior changed.
+- When a change affects Facet's externally observable behavior (e.g., board file
+  format, Markdown card handling, path or link semantics), review
+  `.agents/skills/manage-facet-board/` for consistency and update it.
 
 ## Verifying in the app
 
@@ -98,5 +96,4 @@ Plain CSS with custom properties (`src/index.css`).
   `package.json`. CI also runs the version check on every change.
 - `src-tauri/Cargo.toml` pins its direct dependencies the same way (`=x.y.z`).
   `Cargo.lock` is committed and pins everything beneath them; the Rust tasks run
-  with `--locked`, so a lockfile that no longer matches fails instead of being
-  rewritten.
+  with `--locked`, so a lockfile that no longer matches fails.
