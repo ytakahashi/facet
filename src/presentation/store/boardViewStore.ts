@@ -22,6 +22,8 @@ export function createBoardViewStore(): UseBoundStore<
   return create<BoardViewState>((set) => ({
     mode: "board",
     // Missing overrides follow whether the directory has card descendants.
+    // Kept here rather than directoryStore so explicit overrides survive scan
+    // refreshes.
     directoryExpansion: new Map(),
     setDirectoryExpanded: (key, expanded) =>
       set((state) => ({

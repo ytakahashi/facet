@@ -1,11 +1,8 @@
 # Architecture
 
-How Facet is put together, and why. If a change does not fit this shape, either
-the change or this document is wrong, and it is worth deciding which before
-writing more code.
-
-It holds what is worth knowing before opening a file: the shape, the directions
-things may flow, and the invariants that outlive any one implementation.
+How Facet is put together, and why; it holds what is worth knowing before
+opening a file: the shape, the directions things may flow, and the invariants
+that outlive any one implementation.
 
 "Not written here" means "written closer to the code", not "not decided" — a
 rule earns a place in this document only when no single file could own it.
@@ -91,10 +88,11 @@ labels/
 shared/
 ```
 
-Sibling directories at the same tier do not import each other. Shared code goes
-in a lower tier. `context/`, `errors/`, and `store/` can be imported from any
-tier, but do not import feature directories themselves. The `lint` block in
-`vite.config.ts` enforces these directions.
+- Sibling directories at the same tier do not import each other; shared code
+  goes in a lower tier.
+- `context/`, `errors/`, and `store/` may be imported from any tier, but do not
+  import feature directories.
+- Enforced by the `lint` block in `vite.config.ts`.
 
 ## The domain model
 
@@ -112,28 +110,15 @@ tier, but do not import feature directories themselves. The `lint` block in
 
 ## State
 
-Stores live in `src/presentation/store/` as `create*` factories rather than
-module-level singletons. Importing a store module does not construct a store,
-and a test can stand one up against fakes. `composition/dependencies.ts` calls
-the factories. Each open board has a tab with its own `BoardSession` containing
-the board store, Markdown viewer, filter store, and board view store. The
-workspace and window layout are app-wide. Only the active tab's board components
-are mounted; the other sessions retain their store state while their components
-are unmounted.
-
-The Files view keeps directory snapshots in a separate session store. Only
-expanded branches are read, and leaving the view stops scheduling new reads.
-Returning to Files or accepting a fresh board load starts a new scan generation;
-results from earlier generations cannot update the current listing. Explicit
-directory expansion overrides survive those refreshes. Successful file
-operations notify the directory store of affected file paths, so only their
-parent listings are invalidated. Per-directory read versions also discard
-results started before that invalidation. File addition status belongs to the
-session, allowing native menu actions to finish after the view unmounts.
-
-Board changes are applied optimistically and written back through
-`BoardSaveQueue`, which coalesces overlapping changes and surfaces a failure as
-a retryable error rather than rolling the board back.
+- Stores in `src/presentation/store/` are `create*` factories called by
+  `composition/dependencies.ts`, not module-level singletons — importing a
+  module constructs nothing, and tests can stand one up against fakes.
+- Workspace and window layout are app-wide; each open board tab owns a
+  `BoardSession` (e.g., board, viewer, filter, and the directory / file-addition
+  stores for the Files view). Only the active tab's components mount, while
+  other sessions retain their store state.
+- Board changes apply optimistically and write back through `BoardSaveQueue`,
+  which coalesces overlapping edits and surfaces failures as retryable errors.
 
 Two things deliberately never reach the board file.
 
@@ -196,12 +181,10 @@ domain / port:  a stable kind + what was being done
 
 ## File-system safety
 
-The host refuses rather than overwrites, and reports why as data rather than as
-an exception, so the webview side can tell the cases apart. Each check sits
-inside the same command invocation as the call it guards — as narrow as the gap
-can be made without an atomic primitive.
-
-Creating, removing and renaming are each careful in a way the system call alone
-does not explain. `src-tauri/src/file_system.rs` and `rename_file.rs` carry
-that, and do not depend on Tauri, so `cargo test` runs them against a real
-directory.
+- The host refuses rather than overwrites, and reports why as data instead of an
+  exception so the WebView can tell the cases apart.
+- Each check runs inside the same command invocation as the call it guards,
+  keeping the gap as narrow as possible without an atomic primitive.
+- Creating, removing, and renaming carry rules beyond the raw system calls in
+  `src-tauri/src/file_system.rs` and `rename_file.rs`. Neither depends on Tauri,
+  so `cargo test` runs them against a real directory.

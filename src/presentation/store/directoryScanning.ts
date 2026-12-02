@@ -4,8 +4,10 @@ import { buildDirectoryTree } from "../../domain/cardDirectoryTree.ts";
 import type { DirectoryTreeNode } from "../../domain/cardDirectoryTree.ts";
 import { isCardFilterActive } from "../../domain/cardFilter.ts";
 
-// Runs only while Files is mounted. Subscriptions make scheduling independent
-// of React rendering, including collapse events before a queued read starts.
+// Runs only while the Files view (presentation/directory/) is mounted.
+// Only expanded branches are scheduled, and each mount or fresh board load
+// starts a new scan generation. Subscriptions keep scheduling independent of
+// React rendering, including collapse events before a queued read starts.
 export function startDirectoryScanning(session: BoardSession): () => void {
   const { boardStore, boardView, filterStore, directoryStore, fileAddition } =
     session;

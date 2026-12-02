@@ -25,6 +25,9 @@ export interface DirectoryState {
   invalidateFiles: (absolutePaths: readonly string[]) => void;
 }
 
+// Directory snapshots for the Files view. `generation` discards reads from
+// earlier mounts or board loads, and `invalidateFiles` refreshes only the
+// parent directories of changed paths.
 export function createDirectoryStore(
   listDirectory: (path: string) => Promise<DirEntry[]>,
 ) {
