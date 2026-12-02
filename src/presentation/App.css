@@ -2399,6 +2399,9 @@ body.is-pane-resizing * {
 .card-search-dialog__result--selected,
 .card-search-dialog__result--selected:hover {
   background: var(--color-accent-bg);
+  outline: 2px solid var(--color-accent);
+  /* Keep the outline inside the row so the scroll container cannot clip it. */
+  outline-offset: -2px;
 }
 
 /* Listed but not selectable, so it gives no pointer or hover cue. */
