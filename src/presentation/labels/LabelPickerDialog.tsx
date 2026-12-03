@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { Card } from "../../domain/card.ts";
 import type { LabelColor, LabelDefinition } from "../../domain/label.ts";
+import { toggleCheckboxOnEnter } from "../shared/toggleCheckboxOnEnter.ts";
 import { LabelCreateForm } from "./LabelCreateForm.tsx";
 import { filterLabels } from "./filterLabels.ts";
 
@@ -76,6 +77,7 @@ export function LabelPickerDialog({
                 type="checkbox"
                 checked={card.labels.includes(label.name)}
                 aria-label={label.name}
+                onKeyDown={toggleCheckboxOnEnter}
                 onChange={(event) =>
                   event.target.checked
                     ? onAddCardLabel(card.path, label.name)

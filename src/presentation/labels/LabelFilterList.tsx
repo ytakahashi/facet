@@ -1,4 +1,5 @@
 import type { LabelDefinition } from "../../domain/label.ts";
+import { toggleCheckboxOnEnter } from "../shared/toggleCheckboxOnEnter.ts";
 
 interface LabelFilterListProps {
   labels: LabelDefinition[];
@@ -36,6 +37,7 @@ export function LabelFilterList({
           <input
             type="checkbox"
             checked={selected.has(label.name)}
+            onKeyDown={toggleCheckboxOnEnter}
             onChange={() => onToggle(label.name)}
           />
           <span className={`card__label card__label--${label.color}`}>
