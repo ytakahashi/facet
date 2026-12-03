@@ -1,4 +1,5 @@
 import type { Column } from "../../domain/board.ts";
+import { toggleCheckboxOnEnter } from "../shared/toggleCheckboxOnEnter.ts";
 
 interface ColumnFilterListProps {
   columns: Column[];
@@ -27,6 +28,7 @@ export function ColumnFilterList({
           <input
             type="checkbox"
             checked={!hiddenColumnIds.has(column.id)}
+            onKeyDown={toggleCheckboxOnEnter}
             onChange={() => onToggle(column.id)}
           />
           <span className="column-filter-list__name" title={column.name}>
